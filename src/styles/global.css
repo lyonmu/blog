@@ -130,7 +130,8 @@ i {
 }
 
 .premium-search input.pagefind-ui__search-input::placeholder {
-  color: color-mix(in srgb, var(--foreground) 35%, transparent);
+  color: var(--muted-foreground);
+  opacity: 1;
 }
 
 .premium-search form::before {
@@ -231,25 +232,23 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.5rem;
 }
 .section-heading h2 {
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  font-family: var(--font-cartograph);
+  font-size: 1.35rem;
+  font-weight: 650;
 }
 .page-intro {
-  padding: 3rem 0;
+  padding: clamp(1rem, 3vw, 2rem) 0 1.25rem;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 .page-intro h1 {
-  font-size: clamp(2.3rem, 5vw, 4rem);
-  letter-spacing: -0.045em;
-  margin: 1rem 0;
-}
-.page-intro p:last-child {
-  color: var(--muted-foreground);
+  font-size: clamp(2.2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
 }
 .topic-links {
   display: flex;

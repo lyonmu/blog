@@ -4,15 +4,18 @@ import "@pagefind/default-ui/css/ui.css";
 
 <dialog id="search-modal" aria-labelledby="search-dialog-title">
   <div class="dialog-heading">
-    <h2 id="search-dialog-title" class="eyebrow">搜索笔记</h2><button
+    <h2 id="search-dialog-title" class="eyebrow">搜索</h2><button
       data-search-close
       aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button
     >
   </div>
   <div id="modal-pagefind-search" class="premium-search"></div>
-  <p class="mt-5 text-xs text-muted-foreground">
-    输入关键词搜索文章 · <a href="/search/" class="text-accent">打开搜索页 ↗</a>
-  </p>
+  <a
+    href="/search/"
+    class="mt-5 inline-block text-sm text-accent hover:underline"
+  >
+    打开搜索页 <span aria-hidden="true">↗</span>
+  </a>
 </dialog>
 <script>
   let cleanup = () => {};

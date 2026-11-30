@@ -16,19 +16,14 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
 
 <Layout title={`标签 | ${SITE.title}`}>
   <Header />
-  <main id="main-content" class="app-layout pb-16">
-    <header class="atlas-heading">
-      <p class="eyebrow">知识宇宙</p><h1>每一份好奇，都有自己的星系。</h1><p>
-        云原生、系统与工程实践，沿着兴趣探索新的坐标。
-      </p>
+  <main id="main-content" class="app-layout pt-4 pb-16 sm:pt-6">
+    <header class="page-intro">
+      <h1>标签</h1>
     </header>
     <section class="universe" data-universe aria-label="标签宇宙">
       <div class="universe-toolbar">
-        <span
-          >✦ &nbsp; 主题星系 <small
-            >/ {String(tags.length).padStart(2, "0")} 个主题</small
-          ></span
-        ><button data-fullscreen aria-pressed="false" hidden
+        <h2>标签星图</h2>
+        <button data-fullscreen aria-pressed="false" hidden
           ><span aria-hidden="true">⛶</span>
           <span data-fullscreen-label>全屏查看</span></button
         >
@@ -38,11 +33,8 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
           <div class="canvas-host" data-canvas-host aria-hidden="true"></div>
           <div class="planet-labels" data-planet-labels></div>
           <p class="scene-status" data-scene-status role="status">
-            正在点亮星系…
+            正在加载星图…
           </p>
-          <div class="coordinates" aria-hidden="true">
-            知识观测站<br />23° 26′ · 好奇不止
-          </div>
           <div class="scene-controls">
             <button data-universe-pause hidden>暂停公转</button><button
               data-universe-reset
@@ -50,22 +42,13 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
             >
           </div>
         </div>
-        <aside class="universe-info">
-          <p class="eyebrow">让每个想法，自成星系</p><h2>
-            以知识为星，<br />以好奇为引。
-          </h2><p>
-            每个标签是一颗主星球。<br />每收录一篇文章，就多一颗卫星。
-          </p><div class="tag-selection" aria-live="polite" aria-atomic="true">
-            <span class="eyebrow">正在探索</span><strong data-tag-name
-              >随兴趣出发</strong
-            ><span data-tag-count>{tags.length} 个主题，等待发现</span>
-          </div><p class="interaction-guide">
-            拖动旋转 · 滚轮或双指缩放<br />点击星球名称，进入主题
-          </p>
-        </aside>
-      </div>
-      <div class="universe-bottom">
-        <span><i></i> 一个主题，一方天地</span><span>收录越多，星系越繁盛</span>
+        <div class="universe-info">
+          <div class="tag-selection" aria-live="polite" aria-atomic="true">
+            <strong data-tag-name>选择标签</strong>
+            <span data-tag-count></span>
+          </div>
+          <p class="interaction-guide">拖动旋转 · 滚轮或双指缩放</p>
+        </div>
       </div>
     </section>
     <details class="tag-directory" open data-tag-directory>
@@ -98,19 +81,6 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
   :global(html.tag-universe-expanded) {
     overflow: hidden;
   }
-  .atlas-heading {
-    padding: 3.5rem 0 2rem;
-  }
-  .atlas-heading h1 {
-    font-size: clamp(1.7rem, 3vw, 2.6rem);
-    font-weight: 500;
-    letter-spacing: -0.05em;
-    margin: 1rem 0;
-  }
-  .atlas-heading > p:last-child {
-    color: var(--muted-foreground);
-    font-size: 0.8rem;
-  }
   .universe {
     --universe-bg: #f0f5fa;
     --universe-text: #24384b;
@@ -142,23 +112,18 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
     --universe-glow: #14324b55;
     --universe-label-shadow: #000;
   }
-  .universe-toolbar,
-  .universe-bottom {
+  .universe-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1.2rem 1.6rem;
-    font: 0.65rem var(--font-cartograph);
-    letter-spacing: 0.1em;
-  }
-  .universe-toolbar {
+    padding: 0.75rem 1.25rem;
     border-bottom: 1px solid var(--universe-border);
-    min-height: 74px;
+    min-height: 3.5rem;
   }
-  .universe-toolbar small {
-    color: var(--universe-muted);
-    margin-left: 0.6rem;
+  .universe-toolbar h2 {
+    font-size: 1rem;
+    font-weight: 600;
   }
   .universe button {
     border: 1px solid var(--universe-border);
@@ -225,15 +190,6 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
     background: var(--universe-hover);
     z-index: 5 !important;
   }
-  .coordinates {
-    position: absolute;
-    bottom: 1.4rem;
-    left: 1.5rem;
-    font: 0.5rem/1.8 var(--font-cartograph);
-    letter-spacing: 0.09em;
-    color: var(--universe-muted);
-    pointer-events: none;
-  }
   .scene-controls {
     position: absolute;
     bottom: 1.2rem;
@@ -250,56 +206,28 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
     font-size: 0.85rem;
   }
   .universe-info {
-    padding: 4rem 1.7rem 2rem 1rem;
+    padding: 1.5rem;
     align-self: center;
   }
-  .universe-info .eyebrow {
-    font-size: 0.5rem;
-    color: var(--universe-accent);
-  }
-  .universe-info h2 {
-    font-size: 1.9rem;
-    font-weight: 400;
-    line-height: 1.6;
-    letter-spacing: -0.045em;
-    margin: 1rem 0;
-  }
-  .universe-info p:not(.eyebrow) {
+  .interaction-guide {
     color: var(--universe-muted);
-    font-size: 0.75rem;
-    line-height: 2;
+    font-size: 0.8rem;
   }
   .tag-selection {
     border-left: 1px solid var(--universe-accent);
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    padding-left: 1rem;
-    margin: 2.5rem 0;
-    min-height: 105px;
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 0.85rem;
+    margin-bottom: 1rem;
   }
   .tag-selection strong {
     font-size: 1.2rem;
-    font-weight: 400;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
-  .tag-selection > span:last-child {
+  .tag-selection span {
     color: var(--universe-muted);
-    font-size: 0.7rem;
-  }
-  .universe-bottom {
-    border-top: 1px solid var(--universe-border);
-    color: var(--universe-muted);
-    font-size: 0.55rem;
-  }
-  .universe-bottom i {
-    display: inline-block;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--universe-accent);
-    margin-right: 0.5rem;
-    box-shadow: 0 0 10px var(--universe-accent);
+    font-size: 0.85rem;
   }
   .tag-directory {
     margin-top: 1.5rem;
@@ -365,16 +293,6 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
     height: 100%;
   }
   @media (max-width: 767px) {
-    .atlas-heading {
-      padding-top: 2rem;
-    }
-    .universe-toolbar {
-      padding: 1rem;
-      font-size: 0.55rem;
-    }
-    .universe-toolbar small {
-      display: none;
-    }
     .universe-layout {
       grid-template-columns: 1fr;
     }
@@ -384,23 +302,6 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
     .universe-info {
       padding: 1.5rem;
       border-top: 1px solid var(--universe-border);
-    }
-    .universe-info h2,
-    .universe-info > .eyebrow,
-    .universe-info > p:not(.interaction-guide) {
-      display: none;
-    }
-    .tag-selection {
-      margin: 0 0 1rem;
-      min-height: 0;
-    }
-    .universe-bottom {
-      padding: 1rem;
-      font-size: 0.45rem;
-    }
-    .coordinates {
-      bottom: 4rem;
-      left: 1rem;
     }
     .universe:fullscreen .universe-info,
     .universe.expanded .universe-info {

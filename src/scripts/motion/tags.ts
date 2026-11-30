@@ -42,8 +42,7 @@ function initTags() {
   nodes.forEach((node, index) => {
     const select = () => {
       if (name) name.textContent = node.dataset.name ?? "";
-      if (count)
-        count.textContent = `${node.dataset.count} 篇文章 · 点击阅读 ↗`;
+      if (count) count.textContent = `${node.dataset.count} 篇文章`;
       wave(index);
     };
     node.addEventListener(

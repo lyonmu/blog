@@ -15,113 +15,46 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 ---
 
 <footer
-  class:list={["footer-wrapper", { "mt-auto": !noMarginTop }, className]}
+  class:list={["border-t", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
-  <!-- Top gradient border -->
-  <div
-    class="h-px w-full bg-linear-to-r from-transparent via-border/40 to-transparent"
-  >
-  </div>
+  <div class="app-layout space-y-5 py-6 sm:py-8">
+    <DailyQuote class="text-sm leading-relaxed text-muted-foreground" />
 
-  <div class="app-layout py-8 sm:py-10">
-    <!-- Main footer grid -->
-    <div
-      class="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-between"
-    >
-      <!-- Brand column -->
-      <div class="flex flex-col items-center gap-3 sm:items-start">
-        <a href="/" class="font-cartograph text-sm tracking-widest">LYONMU.</a>
-        <p class="text-sm text-muted-foreground">云原生知识花园</p>
-        <DailyQuote
-          class="max-w-md text-center text-sm leading-relaxed text-muted-foreground sm:text-start"
-        />
-        <a href="/rss.xml" class="eyebrow">订阅更新 ↗</a>
-      </div>
-
-      <!-- Social links -->
-      <div class="flex flex-col items-center gap-3 sm:items-end">
-        <span
-          class="font-cartograph text-[10px] tracking-wider text-muted-foreground uppercase select-none"
-          >联系我</span
-        >
-        <div class="flex items-center gap-2">
-          {
-            SOCIALS.map(social => (
-              <LinkButton
-                href={social.href}
-                class="footer-social-btn group relative flex size-9 items-center justify-center rounded-xl border border-border/20 bg-muted/20 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-accent/10 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
-                title={social.linkTitle}
-              >
-                <social.icon class="size-4.5 fill-transparent stroke-foreground/60 stroke-[1.5px] transition-all duration-300 group-hover:stroke-accent" />
-                <span class="sr-only">{social.linkTitle}</span>
-              </LinkButton>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom bar -->
-    <div class="mt-8 flex items-center gap-3" aria-hidden="true">
-      <div
-        class="h-px flex-1 bg-linear-to-r from-transparent via-border/25 to-transparent"
-      >
-      </div>
-    </div>
-
-    <div
-      class="mt-4 flex flex-col items-center justify-between gap-2 sm:flex-row"
-    >
-      <p
-        class="font-cartograph text-[11px] tracking-wide text-muted-foreground"
-      >
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <p class="text-sm text-muted-foreground">
         &copy; {currentYear}
-        {SITE.title}&nbsp;
+        {SITE.title}
         <a
           href="https://beian.miit.gov.cn/"
           target="_blank"
           rel="noopener noreferrer"
-          class="transition-colors hover:text-accent hover:opacity-80"
+          class="ms-2 hover:text-accent hover:underline"
         >
           豫ICP备2021021610号-1
         </a>
       </p>
-      <p
-        class="font-cartograph text-[11px] tracking-wide text-muted-foreground"
-      >
-        <span class="text-accent">&#9829;</span>&nbsp;技术支持：&nbsp;<a
-          href="https://astro.build/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="transition-colors hover:text-accent hover:opacity-80"
+      <div class="flex items-center gap-2">
+        <a
+          href="/rss.xml"
+          class="py-2 text-sm hover:text-accent hover:underline">RSS 订阅</a
         >
-          Astro
-        </a>
-      </p>
+        {
+          SOCIALS.map(social => (
+            <LinkButton
+              href={social.href}
+              class="flex size-10 items-center justify-center hover:text-accent"
+              title={social.linkTitle}
+            >
+              <social.icon
+                class="size-5 fill-transparent stroke-current stroke-[1.5px]"
+                aria-hidden="true"
+              />
+              <span class="sr-only">{social.linkTitle}</span>
+            </LinkButton>
+          ))
+        }
+      </div>
     </div>
   </div>
 </footer>
-
-<style>
-  .footer-wrapper {
-    position: relative;
-    /* Soft gradient descending to bottom */
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--background) 30%, transparent),
-      color-mix(in srgb, var(--background) 80%, transparent) 80%
-    );
-    backdrop-filter: blur(12px) saturate(140%);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-  }
-
-  .footer-social-btn {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  }
-
-  .footer-social-btn:hover {
-    box-shadow: 0 8px 20px -4px
-      color-mix(in srgb, var(--accent) 30%, transparent);
-  }
-</style>

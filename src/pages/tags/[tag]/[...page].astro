@@ -5,7 +5,7 @@ import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Card from "@/components/Card.astro";
+import NoteRow from "@/components/blog/NoteRow.astro";
 import Pagination from "@/components/Pagination.astro";
 import getUniqueTags from "@/utils/getUniqueTags";
 import getPostsByTag from "@/utils/getPostsByTag";
@@ -33,14 +33,9 @@ const { page, tagName } = Astro.props;
 
 <Layout title={`标签: ${tagName} | ${SITE.title}`}>
   <Header />
-  <Main
-    pageTitle={[`标签:`, tagName]}
-    titleTransition={tag}
-    pageDesc={`所有带有 "${tagName}" 标签的文章。`}
-  >
-    <h1 slot="title" transition:name={tag}>{`标签:${tag}`}</h1>
+  <Main pageTitle={["#", tagName]} titleTransition={tag}>
     <ul>
-      {page.data.map(data => <Card {...data} />)}
+      {page.data.map(post => <NoteRow {post} animateTitle />)}
     </ul>
   </Main>
 

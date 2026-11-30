@@ -15,18 +15,18 @@ const { frontmatter } = Astro.props;
   <Header /><Breadcrumb />
   <main id="main-content" class="app-layout pb-16">
     <header class="page-intro">
-      <p class="eyebrow">关于 / {SITE.author}</p><h1>
-        云原生工程师<span class="text-accent">.</span>
-      </h1><p>关注系统如何运行、如何被观测，以及如何持续演进。</p>
+      <h1>关于我</h1>
     </header>
     <div class="about-grid">
       <section>
-        <h2 class="eyebrow mb-5">个人简介</h2><div class="app-prose">
+        <h2 class="mb-5 text-lg font-semibold">个人简介</h2><div
+          class="app-prose"
+        >
           <slot />
         </div>
       </section>
       <section class="about-focus">
-        <h2 class="eyebrow mb-5">技术方向</h2><ul>
+        <h2 class="mb-5 text-lg font-semibold">技术方向</h2><ul>
           {
             [
               "Kubernetes",
@@ -36,13 +36,15 @@ const { frontmatter } = Astro.props;
               "基础设施",
             ].map(area => <li>{area}</li>)
           }
-        </ul><h2 class="eyebrow mt-10 mb-5">近期关注</h2><p>
+        </ul><h2 class="mt-10 mb-5 text-lg font-semibold">近期关注</h2><p>
           以人工智能增强可观测性，探索动态基线与自主运维。
         </p>
       </section>
     </div>
     <section class="mt-12 border-t border-border pt-8">
-      <h2 class="eyebrow mb-5">工程之路</h2><p class="text-muted-foreground">
+      <h2 class="mb-5 text-lg font-semibold">工程之路</h2><p
+        class="text-muted-foreground"
+      >
         从 Linux
         与网络，到云原生基础设施，再到可观测性与智能运维。工程实践持续记录在 <a
           href="/archives/"

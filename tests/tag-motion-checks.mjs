@@ -88,7 +88,7 @@ assert.equal(origins[0].from, "center");
 assert.equal(origins[0].grid.join(","), "4,2");
 nodes[2].focus();
 assert.equal(name.textContent, "tag-2");
-assert.equal(count.textContent, "3 篇文章 · 点击阅读 ↗");
+assert.equal(count.textContent, "3 篇文章");
 assert.equal(origins[1].from, 2);
 assert.equal(animations[0].reverted, true);
 reduced.matches = true;

@@ -121,8 +121,7 @@ function initUniverse() {
     labels.append(link);
     const select = () => {
       root.querySelector("[data-tag-name]")!.textContent = node.dataset.name!;
-      root.querySelector("[data-tag-count]")!.textContent =
-        `${count} 篇文章 · ${count} 颗卫星`;
+      root.querySelector("[data-tag-count]")!.textContent = `${count} 篇文章`;
     };
     link.addEventListener("pointerenter", select, { signal });
     link.addEventListener("focus", select, { signal });
@@ -173,7 +172,7 @@ function initUniverse() {
         root.querySelector("[data-tag-name]")!.textContent =
           planet.link.textContent;
         root.querySelector("[data-tag-count]")!.textContent =
-          `${planet.orbit.children.length} 篇文章 · ${planet.orbit.children.length} 颗卫星`;
+          `${planet.orbit.children.length} 篇文章`;
       }
     },
     { signal }

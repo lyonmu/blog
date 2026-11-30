@@ -18,7 +18,6 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
-const totalPosts = page.total;
 const allPosts = getSortedPosts(await getCollection("blog"));
 const topics = getUniqueTags(allPosts).slice(0, 8);
 const years = [
@@ -30,9 +29,7 @@ const years = [
   <Header /><Breadcrumb />
   <main id="main-content" class="app-layout pb-12">
     <header class="page-intro">
-      <p class="eyebrow">工程手记 / {totalPosts} 篇文章</p><h1>
-        文章笔记<span class="text-accent">.</span>
-      </h1><p>云原生、基础设施与工程实践的持续记录。</p>
+      <h1>文章</h1>
     </header>
     <nav class="topic-links" aria-label="按标签浏览">
       <a href="/posts/" aria-current="page">全部</a>{
@@ -45,12 +42,14 @@ const years = [
         years.map(year => (
           <section class="mb-8">
             <>
-              <h2 class="eyebrow border-b border-border py-3">{year}</h2>
+              <h2 class="border-b border-border py-3 text-lg font-semibold">
+                {year}
+              </h2>
               <ul>
                 {page.data
                   .filter(post => post.data.pubDatetime.getFullYear() === year)
-                  .map((post, index) => (
-                    <NoteRow {post} {index} />
+                  .map(post => (
+                    <NoteRow {post} variant="h3" />
                   ))}
               </ul>
             </>

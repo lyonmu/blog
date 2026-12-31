@@ -9,12 +9,19 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  const scripts = [];
+  page.on("request", request => {
+    if (request.resourceType() === "script") scripts.push(request.url());
+  });
+  const svg = page.locator("[data-hero-scene] svg");
+  const animations = () =>
+    svg.evaluate(element => element.getAnimations({ subtree: true }).length);
   for (const width of [375, 989, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(url);
-    await page.locator("[data-hero-scene]").scrollIntoViewIfNeeded();
-    await page.waitForSelector(".hero-scene.scene-ready");
-    assert.equal(await page.locator(".scene-canvas canvas").count(), 1);
+    assert.ok(await svg.isVisible());
+    assert.ok((await animations()) > 0);
+    assert.equal(await page.locator("canvas").count(), 0);
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth > innerWidth
@@ -22,48 +29,28 @@ try {
       false
     );
   }
+  const color = () => svg.evaluate(element => getComputedStyle(element).color);
+  const light = await color();
   await page.locator("#theme-btn").click();
-  await page.waitForFunction(
-    () => document.documentElement.dataset.theme === "dark"
-  );
-  assert.equal(await page.locator(".hero-scene.scene-ready").count(), 1);
-  await page.locator('header a[href="/tags"]').first().click();
-  await page.waitForURL(/\/tags\/?$/);
-  assert.equal(await page.locator(".scene-canvas canvas").count(), 0);
-  await page.goBack();
-  await page.waitForSelector(".hero-scene.scene-ready");
-  assert.equal(await page.locator(".scene-canvas canvas").count(), 1);
+  assert.notEqual(await color(), light);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.waitForFunction(
-    () => !document.querySelector(".scene-canvas canvas")
-  );
-  assert.equal(
-    await page
-      .locator(".topology-fallback")
-      .evaluate(element => getComputedStyle(element).opacity),
-    "1"
-  );
+  assert.equal(await animations(), 0);
+  assert.ok(await svg.isVisible());
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.waitForSelector(".hero-scene.scene-ready");
-  assert.equal(await page.locator(".scene-canvas canvas").count(), 1);
-  assert.deepEqual(errors, []);
-  const fallback = await browser.newPage();
-  await fallback.addInitScript(() => {
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-      return type === "webgl2" ? null : getContext.call(this, type, ...args);
-    };
-  });
-  await fallback.goto(url);
-  await fallback.locator("[data-hero-scene]").scrollIntoViewIfNeeded();
-  await fallback.waitForTimeout(600);
-  assert.equal(await fallback.locator(".scene-canvas canvas").count(), 0);
-  assert.equal(
-    await fallback
-      .locator(".topology-fallback")
-      .evaluate(element => getComputedStyle(element).opacity),
-    "1"
+  assert.ok((await animations()) > 0);
+  await page.locator('header a[href="/posts"]').first().click();
+  await page.waitForSelector("[data-default-posts-container]");
+  await page.waitForFunction(
+    () => !document.documentElement.hasAttribute("data-astro-transition")
   );
+  await page.goBack();
+  await svg.waitFor();
+  assert.equal(await svg.count(), 1);
+  assert.doesNotMatch(
+    scripts.join("\n"),
+    /three\.module|tagUniverse|heroScene/i
+  );
+  assert.deepEqual(errors, []);
 } finally {
   await browser.close();
 }

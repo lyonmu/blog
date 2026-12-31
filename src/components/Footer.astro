@@ -3,7 +3,6 @@ import type { HTMLAttributes } from "astro/types";
 import { SOCIALS } from "@/constants";
 import LinkButton from "./LinkButton.astro";
 import { SITE } from "@/config";
-import DailyQuote from "./DailyQuote.astro";
 
 const currentYear = new Date().getFullYear();
 
@@ -18,43 +17,40 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
   class:list={["border-t", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
-  <div class="app-layout space-y-5 py-6 sm:py-8">
-    <DailyQuote class="text-sm leading-relaxed text-muted-foreground" />
-
-    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <p class="text-sm text-muted-foreground">
-        &copy; {currentYear}
-        {SITE.title}
-        <a
-          href="https://beian.miit.gov.cn/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="ms-2 hover:text-accent hover:underline"
-        >
-          豫ICP备2021021610号-1
-        </a>
-      </p>
-      <div class="flex items-center gap-2">
-        <a
-          href="/rss.xml"
-          class="py-2 text-sm hover:text-accent hover:underline">RSS 订阅</a
-        >
-        {
-          SOCIALS.map(social => (
-            <LinkButton
-              href={social.href}
-              class="flex size-10 items-center justify-center hover:text-accent"
-              title={social.linkTitle}
-            >
-              <social.icon
-                class="size-5 fill-transparent stroke-current stroke-[1.5px]"
-                aria-hidden="true"
-              />
-              <span class="sr-only">{social.linkTitle}</span>
-            </LinkButton>
-          ))
-        }
-      </div>
+  <div
+    class="app-layout flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6 sm:py-8"
+  >
+    <p class="text-sm text-muted-foreground">
+      &copy; {currentYear}
+      {SITE.title}
+      <a
+        href="https://beian.miit.gov.cn/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ms-2 hover:text-accent hover:underline"
+      >
+        豫ICP备2021021610号-1
+      </a>
+    </p>
+    <div class="flex items-center gap-2">
+      <a href="/rss.xml" class="py-2 text-sm hover:text-accent hover:underline"
+        >RSS 订阅</a
+      >
+      {
+        SOCIALS.map(social => (
+          <LinkButton
+            href={social.href}
+            class="flex size-10 items-center justify-center hover:text-accent"
+            title={social.linkTitle}
+          >
+            <social.icon
+              class="size-5 fill-transparent stroke-current stroke-[1.5px]"
+              aria-hidden="true"
+            />
+            <span class="sr-only">{social.linkTitle}</span>
+          </LinkButton>
+        ))
+      }
     </div>
   </div>
 </footer>

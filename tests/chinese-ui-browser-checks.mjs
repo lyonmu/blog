@@ -31,8 +31,8 @@ try {
       const visibleCopy = await page.locator("body").innerText();
       assert.doesNotMatch(visibleCopy, oldCopy);
       assert.doesNotMatch(visibleCopy, decorativeCopy);
-      assert.equal(await page.locator("[data-daily-quote]").count(), 1);
-      assert.equal(await page.locator("footer [data-daily-quote]").count(), 1);
+      assert.equal(await page.locator("[data-daily-quote]").count(), 0);
+      assert.equal(await page.locator('footer a[href="/rss.xml"]').count(), 1);
       if (route === "/") {
         const firstPost = await page
           .locator(".note-row a")

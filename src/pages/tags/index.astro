@@ -1,17 +1,12 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import getUniqueTags from "@/utils/getUniqueTags";
-import getPostsByTag from "@/utils/getPostsByTag";
+import getSortedPosts from "@/utils/getSortedPosts";
+import groupPostsByTag from "@/utils/groupPostsByTag";
 import { SITE } from "@/config";
-const posts = await getCollection("blog");
-const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
-  tag,
-  tagName,
-  count: getPostsByTag(posts, tag).length,
-}));
+
+const tags = groupPostsByTag(await getSortedPosts());
 ---
 
 <Layout title={`标签 | ${SITE.title}`}>
@@ -57,17 +52,17 @@ const tags = getUniqueTags(posts).map(({ tag, tagName }) => ({
       >
         <ul class="tag-matrix">
           {
-            tags.map(({ tag, tagName, count }) => (
+            tags.map(({ tag, tagName, posts }) => (
               <li>
                 <a
                   href={`/tags/${tag}/`}
                   data-tag-node
                   data-name={tagName}
-                  data-count={count}
+                  data-count={posts.length}
                 >
                   <span class="tag-dot" aria-hidden="true" />
                   {tagName}
-                  <small>{count}</small>
+                  <small>{posts.length}</small>
                 </a>
               </li>
             ))

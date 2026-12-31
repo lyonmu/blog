@@ -15,10 +15,11 @@ import { SITE } from "@/config";
 
 type Props = {
   post: CollectionEntry<"blog">;
-  posts: CollectionEntry<"blog">[];
+  prevPost?: CollectionEntry<"blog">;
+  nextPost?: CollectionEntry<"blog">;
 };
 
-const { post, posts } = Astro.props;
+const { post, prevPost, nextPost } = Astro.props;
 
 const {
   title,
@@ -71,20 +72,6 @@ const layoutProps = {
   ogImage,
   scrollSmooth: true,
 };
-
-/* ========== Prev/Next Posts ========== */
-
-const allPosts = posts.map(({ data: { title }, id, filePath }) => ({
-  id,
-  title,
-  filePath,
-}));
-
-const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
-
-const prevPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
-const nextPost =
-  currentPostIndex !== allPosts.length ? allPosts[currentPostIndex + 1] : null;
 ---
 
 <Layout {...layoutProps}>
@@ -260,7 +247,7 @@ const nextPost =
               </span>
             </div>
             <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
-              {prevPost.title}
+              {prevPost.data.title}
             </span>
           </a>
         ) : (
@@ -292,7 +279,7 @@ const nextPost =
               </svg>
             </div>
             <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
-              {nextPost.title}
+              {nextPost.data.title}
             </span>
           </a>
         )

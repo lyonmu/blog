@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
@@ -8,7 +7,7 @@ import HeroScene from "@/components/motion/HeroScene.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import { SITE } from "@/config";
 
-const posts = getSortedPosts(await getCollection("blog"));
+const posts = await getSortedPosts();
 const featuredPosts = posts.filter(({ data }) => data.featured);
 const recentPosts = posts.slice(0, SITE.postPerIndex);
 ---

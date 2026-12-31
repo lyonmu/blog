@@ -1,25 +1,24 @@
 ---
 import type { GetStaticPaths } from "astro";
-import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import NoteRow from "@/components/blog/NoteRow.astro";
-import getUniqueTags from "@/utils/getUniqueTags";
 import Pagination from "@/components/Pagination.astro";
-import "@pagefind/default-ui/css/ui.css";
+import groupPostsByTag from "@/utils/groupPostsByTag";
 import getSortedPosts from "@/utils/getSortedPosts";
 import { SITE } from "@/config";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
-  return paginate(getSortedPosts(posts), { pageSize: SITE.postPerPage });
+  const posts = await getSortedPosts();
+  const topics = groupPostsByTag(posts)
+    .slice(0, 8)
+    .map(({ tag, tagName }) => ({ tag, tagName }));
+  return paginate(posts, { pageSize: SITE.postPerPage, props: { topics } });
 }) satisfies GetStaticPaths;
 
-const { page } = Astro.props;
-const allPosts = getSortedPosts(await getCollection("blog"));
-const topics = getUniqueTags(allPosts).slice(0, 8);
+const { page, topics } = Astro.props;
 const years = [
   ...new Set(page.data.map(post => post.data.pubDatetime.getFullYear())),
 ];

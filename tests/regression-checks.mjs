@@ -3,18 +3,12 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import ts from "typescript";
 
-const searchPage = await readFile("src/pages/search.astro", "utf8");
+const searchScript = await readFile("src/scripts/search.ts", "utf8");
 const postDetails = await readFile("src/layouts/PostDetails.astro", "utf8");
 const layout = await readFile("src/layouts/Layout.astro", "utf8");
 const themeScript = await readFile("src/scripts/theme.ts", "utf8");
 const mermaidScript = await readFile("src/scripts/mermaid.ts", "utf8");
 
-// Astro now bundles search as a module. It runs before astro:page-load and
-// imports Pagefind locally instead of the former classic-script injection
-// and window.PagefindUI global. Check the new module boundary,
-// then exercise the actual script rather than its old initialization spelling.
-const searchScript = searchPage.match(/<script>([\s\S]*?)<\/script>/)?.[1];
-assert.ok(searchScript, "search must use an Astro-processed script");
 assert.match(layout, /<ClientRouter\s*\/>/, "Astro owns page-load ordering");
 assert.doesNotMatch(layout, /scripts\/(mermaid|motion\/index)\.ts/);
 assert.match(
@@ -54,16 +48,22 @@ function execute(source, globals) {
 
 function searchHarness({ failImport = false } = {}) {
   const instances = [];
-  let container = { textContent: "" };
+  const input = new EventTarget();
+  const clear = new EventTarget();
+  const dialog = Object.assign(new EventTarget(), {
+    querySelector: () => null,
+    close() {},
+  });
+  let container = {
+    textContent: "",
+    querySelector: selector => (selector.endsWith("-input") ? input : clear),
+  };
   const location = new URL("https://example.com/search/?q=Envoy");
   const storage = new Map();
   const app = execute(searchScript, {
     URL,
     URLSearchParams,
-    get location() {
-      return location;
-    },
-    // Search only reads location during construction and term processing.
+    AbortController,
     location,
     history: {
       state: {},
@@ -72,7 +72,11 @@ function searchHarness({ failImport = false } = {}) {
       },
     },
     sessionStorage: { setItem: (key, value) => storage.set(key, value) },
-    document: { querySelector: () => container },
+    document: {
+      getElementById: id => (id === "pagefind-search" ? container : null),
+      querySelector: selector => (selector === "#search-modal" ? dialog : null),
+      querySelectorAll: () => [],
+    },
     require(name) {
       assert.equal(
         name,
@@ -101,6 +105,8 @@ function searchHarness({ failImport = false } = {}) {
     ...app,
     instances,
     storage,
+    input,
+    clear,
     get container() {
       return container;
     },
@@ -117,9 +123,12 @@ function searchHarness({ failImport = false } = {}) {
   assert.equal(app.instances.length, 1);
   const first = app.instances[0];
   assert.equal(first.query, "Envoy", "query-string searches must be restored");
-  first.options.processTerm("Redis");
+  assert.equal(first.options.showImages, false);
+  assert.equal(first.options.showSubResults, true);
+  app.input.value = "Redis";
+  app.input.dispatchEvent(new Event("input"));
   assert.equal(app.storage.get("backUrl"), "/search/?q=Redis");
-  first.options.processTerm("");
+  app.clear.dispatchEvent(new Event("click"));
   assert.equal(app.storage.get("backUrl"), "/search/");
   await app.emit("astro:before-swap");
   assert.equal(

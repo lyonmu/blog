@@ -35,6 +35,15 @@ const years = [
         topics.map(tag => <a href={`/tags/${tag.tag}/`}>{tag.tagName}</a>)
       }
     </nav>
+    {
+      import.meta.env.DEV && (
+        <p class="mb-4 rounded border border-border bg-muted/75 p-4 text-sm">
+          <strong>开发模式：</strong>
+          搜索将尝试使用最近构建的索引。如果看不到结果，请先运行{" "}
+          <code>bun run build</code>。
+        </p>
+      )
+    }
     <div id="posts-pagefind" class="premium-search mb-8"></div>
     <div data-default-posts-container>
       {
@@ -60,106 +69,3 @@ const years = [
     </div>
   </main><Footer noMarginTop={page.lastPage > 1} />
 </Layout>
-<script>
-  let cleanupController: AbortController | null = null;
-  let destroySearch = () => {};
-
-  function initPostsPage() {
-    if (cleanupController) cleanupController.abort();
-    destroySearch();
-    cleanupController = new AbortController();
-    const { signal } = cleanupController;
-
-    // Initialize Pagefind local search
-    const container = document.querySelector("#posts-pagefind");
-    if (!container || container.childElementCount > 0) return;
-
-    const onIdle = window.requestIdleCallback || (cb => setTimeout(cb, 1));
-    onIdle(async () => {
-      if (signal.aborted) return;
-      if (container.childElementCount > 0) return;
-
-      // @ts-expect-error - PagefindUI is dynamically imported and has no type definitions
-      const { PagefindUI } = await import("@pagefind/default-ui");
-
-      // Navigation may have occurred while the module was loading (first load, uncached)
-      if (signal.aborted || container.childElementCount > 0) return;
-
-      if (import.meta.env.DEV) {
-        container.innerHTML = `
-          <div class="bg-muted/75 rounded p-4 text-sm mb-4 border border-border">
-            <p><strong>开发模式：</strong>搜索将尝试使用最近构建的索引。如果看不到结果，请先运行 <code>bun run build</code>。</p>
-          </div>
-        `;
-        // Removed the early return to allow pagefind to attempt loading the local index
-      }
-
-      const search = new PagefindUI({
-        element: "#posts-pagefind",
-        showImages: false,
-        showSubResults: true,
-      });
-
-      destroySearch = () => search.destroy();
-
-      // Toggle default posts grid visibility when typing
-      const input = container.querySelector(
-        ".pagefind-ui__search-input"
-      ) as HTMLInputElement;
-      const defaultContainer = document.querySelector(
-        "[data-default-posts-container]"
-      ) as HTMLElement;
-
-      if (input && defaultContainer) {
-        const toggleVisibility = () => {
-          const hasValue = input.value.trim().length > 0;
-          if (hasValue) {
-            defaultContainer.style.display = "none";
-          } else {
-            defaultContainer.style.display = "";
-          }
-        };
-
-        input.addEventListener("input", toggleVisibility, { signal });
-
-        // Handle clear button
-        const clearBtn = container.querySelector(".pagefind-ui__search-clear");
-        if (clearBtn) {
-          clearBtn.addEventListener(
-            "click",
-            () => {
-              requestAnimationFrame(() => toggleVisibility());
-            },
-            { signal }
-          );
-        }
-      }
-
-      // Intercept Global Cmd+K / Ctrl+K to focus inline search instead of Modal
-      const handleCmdK = (e: KeyboardEvent) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-          e.preventDefault();
-          e.stopPropagation();
-          if (input) {
-            input.focus();
-            // Scroll to the search box if it's not visible
-            input.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        }
-      };
-
-      // Use capture mode to intercept before the global modal listener
-      document.addEventListener("keydown", handleCmdK, {
-        signal,
-        capture: true,
-      });
-    });
-  }
-
-  document.addEventListener("astro:before-swap", () => {
-    cleanupController?.abort();
-    destroySearch();
-    destroySearch = () => {};
-  });
-  document.addEventListener("astro:page-load", initPostsPage);
-</script>

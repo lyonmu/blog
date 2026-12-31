@@ -34,7 +34,7 @@ function bindUniverse(nodes: HTMLAnchorElement[], signal: AbortSignal) {
       status.textContent = "正在加载星图…";
       status.hidden = false;
       try {
-        const { mountUniverse } = await import("./tagUniverse");
+        const { mountUniverse } = await import("./universe");
         if (sceneSignal.aborted) return;
         status.hidden = true;
         root.hidden = false;

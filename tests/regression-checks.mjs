@@ -10,7 +10,7 @@ const themeScript = await readFile("src/scripts/theme.ts", "utf8");
 const mermaidScript = await readFile("src/scripts/mermaid.ts", "utf8");
 
 assert.match(layout, /<ClientRouter\s*\/>/, "Astro owns page-load ordering");
-assert.doesNotMatch(layout, /scripts\/(mermaid|motion\/index)\.ts/);
+assert.doesNotMatch(layout, /scripts\/(mermaid|tags\/(index|universe))\.ts/);
 assert.match(
   postLayout,
   /<script src="\.\.\/scripts\/mermaid\.ts"><\/script>/,

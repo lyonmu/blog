@@ -48,7 +48,7 @@ try {
   assert.equal(await svg.count(), 1);
   assert.doesNotMatch(
     scripts.join("\n"),
-    /three\.module|tagUniverse|heroScene/i
+    /three\.module|\/universe\.|heroScene/i
   );
   assert.deepEqual(errors, []);
 } finally {

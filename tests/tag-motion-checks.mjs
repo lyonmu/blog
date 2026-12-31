@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import ts from "typescript";
 
-const source = await readFile("src/scripts/motion/tags.ts", "utf8");
+const source = await readFile("src/scripts/tags/index.ts", "utf8");
 const events = new Map();
 const animations = [];
 const observer = {};

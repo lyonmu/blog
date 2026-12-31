@@ -22,10 +22,12 @@ try {
     await page.waitForSelector("[data-planet-labels] a");
     assert.equal(await toggle.getAttribute("aria-expanded"), "true");
   }
+  const universeScript = /\/universe\.[^/]+\.js$/;
   const requests = [];
   page.on("request", request => {
-    if (/tagUniverse|three\.module|OrbitControls/.test(request.url()))
-      requests.push(request.url());
+    const url = request.url();
+    if (universeScript.test(url) || /three\.module|OrbitControls/.test(url))
+      requests.push(url);
   });
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -34,7 +36,8 @@ try {
     await toggle.waitFor();
     assert.deepEqual(requests, [], "no 3D module download before user action");
     await openUniverse();
-    if (width === 375) assert.ok(requests.length > 0);
+    if (width === 375)
+      assert.ok(requests.some(url => universeScript.test(url)));
     assert.equal(
       await page.locator("[data-planet-labels] a").count(),
       await page.locator("[data-tag-node]").count()
@@ -202,14 +205,12 @@ try {
 
   // Cancelling while the dynamic import is in flight must not mount a scene.
   const delayed = await browser.newPage();
-  const loading = delayed.waitForEvent("request", request =>
-    request.url().includes("/tagUniverse.")
-  );
+  const loading = delayed.waitForRequest(universeScript);
   let release;
   const gate = new Promise(resolve => {
     release = resolve;
   });
-  await delayed.route("**/tagUniverse.*.js", async route => {
+  await delayed.route(universeScript, async route => {
     await gate;
     await route.continue();
   });

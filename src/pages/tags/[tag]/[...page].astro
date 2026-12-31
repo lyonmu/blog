@@ -1,9 +1,9 @@
 ---
 import type { GetStaticPathsOptions } from "astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import NoteRow from "@/components/blog/NoteRow.astro";
-import Pagination from "@/components/Pagination.astro";
+import Breadcrumb from "@/components/common/Breadcrumb.astro";
+import PostRow from "@/components/blog/PostRow.astro";
+import Pagination from "@/components/common/Pagination.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import groupPostsByTag from "@/utils/groupPostsByTag";
 import { SITE } from "@/config";
@@ -34,7 +34,7 @@ const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
       <h1># <span transition:name={tag}>{tagName}</span></h1>
     </header>
     <ul>
-      {page.data.map(post => <NoteRow {post} animateTitle />)}
+      {page.data.map(post => <PostRow {post} animateTitle />)}
     </ul>
   </main>
   <Pagination {page} />

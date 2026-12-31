@@ -1,11 +1,11 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
-import Datetime from "@/components/Datetime.astro";
-import EditPost from "@/components/EditPost.astro";
-import ShareLinks from "@/components/ShareLinks.astro";
-import BackButton from "@/components/BackButton.astro";
-import BackToTopButton from "@/components/BackToTopButton.astro";
+import Datetime from "@/components/common/Datetime.astro";
+import EditPost from "@/components/blog/EditPost.astro";
+import ShareLinks from "@/components/blog/ShareLinks.astro";
+import BackButton from "@/components/blog/BackButton.astro";
+import BackToTopButton from "@/components/blog/BackToTopButton.astro";
 import TableOfContents from "@/components/blog/TableOfContents.astro";
 import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";

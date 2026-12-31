@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import NoteRow from "@/components/blog/NoteRow.astro";
-import HeroScene from "@/components/motion/HeroScene.astro";
+import PostRow from "@/components/blog/PostRow.astro";
+import HeroScene from "@/components/HeroScene.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import { SITE } from "@/config";
 
@@ -24,7 +24,7 @@ const recentPosts = posts.slice(0, SITE.postPerIndex);
           </div>
           <ul>
             {featuredPosts.map(post => (
-              <NoteRow {post} variant="h3" animateTitle />
+              <PostRow {post} variant="h3" animateTitle />
             ))}
           </ul>
         </section>
@@ -36,7 +36,7 @@ const recentPosts = posts.slice(0, SITE.postPerIndex);
         <a href="/posts/">全部文章 <span aria-hidden="true">↗</span></a>
       </div>
       <ul>
-        {recentPosts.map(post => <NoteRow {post} variant="h3" />)}
+        {recentPosts.map(post => <PostRow {post} variant="h3" />)}
       </ul>
       {!posts.length && <p>暂无文章。</p>}
     </section>

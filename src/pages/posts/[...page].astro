@@ -1,9 +1,9 @@
 ---
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import NoteRow from "@/components/blog/NoteRow.astro";
-import Pagination from "@/components/Pagination.astro";
+import Breadcrumb from "@/components/common/Breadcrumb.astro";
+import PostRow from "@/components/blog/PostRow.astro";
+import Pagination from "@/components/common/Pagination.astro";
 import groupPostsByTag from "@/utils/groupPostsByTag";
 import getSortedPosts from "@/utils/getSortedPosts";
 import { SITE } from "@/config";
@@ -58,7 +58,7 @@ const years = [
                 {page.data
                   .filter(post => post.data.pubDatetime.getFullYear() === year)
                   .map(post => (
-                    <NoteRow {post} variant="h3" />
+                    <PostRow {post} variant="h3" />
                   ))}
               </ul>
             </>

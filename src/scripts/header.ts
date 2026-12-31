@@ -27,7 +27,7 @@ function initHeader() {
 
   function setOpen(open: boolean) {
     button.setAttribute("aria-expanded", String(open));
-    button.setAttribute("aria-label", open ? "Close Menu" : "Open Menu");
+    button.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
     menu.classList.toggle("is-open", open);
     menu.setAttribute("aria-hidden", String(!open));
   }

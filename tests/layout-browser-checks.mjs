@@ -27,6 +27,10 @@ try {
   }
   async function checkMenu(open) {
     assert.equal(await button.getAttribute("aria-expanded"), String(open));
+    assert.equal(
+      await button.getAttribute("aria-label"),
+      open ? "关闭菜单" : "打开菜单"
+    );
     assert.equal(await menu.getAttribute("aria-hidden"), String(!open));
     assert.equal(await menu.locator(".mobile-menu-panel").isVisible(), open);
   }

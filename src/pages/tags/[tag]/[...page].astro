@@ -1,9 +1,7 @@
 ---
 import type { GetStaticPathsOptions } from "astro";
-import Main from "@/layouts/Main.astro";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
 import NoteRow from "@/components/blog/NoteRow.astro";
 import Pagination from "@/components/Pagination.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
@@ -21,20 +19,31 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   );
 }
 
-const params = Astro.params;
-const { tag } = params;
+const { tag } = Astro.params;
 const { page, tagName } = Astro.props;
+const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
 ---
 
-<Layout title={`标签: ${tagName} | ${SITE.title}`}>
-  <Header />
-  <Main pageTitle={["#", tagName]} titleTransition={tag}>
+<BaseLayout
+  title={`标签: ${tagName} | ${SITE.title}`}
+  footerNoMarginTop={page.lastPage > 1}
+>
+  <Breadcrumb />
+  <main id="main-content" class="app-layout pb-4" data-back-url={backUrl}>
+    <header class="page-intro">
+      <h1># <span transition:name={tag}>{tagName}</span></h1>
+    </header>
     <ul>
       {page.data.map(post => <NoteRow {post} animateTitle />)}
     </ul>
-  </Main>
-
+  </main>
   <Pagination {page} />
+</BaseLayout>
 
-  <Footer noMarginTop={page.lastPage > 1} />
-</Layout>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const backUrl = document.querySelector<HTMLElement>("main[data-back-url]")
+      ?.dataset.backUrl;
+    if (backUrl) sessionStorage.setItem("backUrl", backUrl);
+  });
+</script>

@@ -1,5 +1,5 @@
 ---
-import PostDetails from "@/layouts/PostDetails.astro";
+import PostLayout from "@/layouts/PostLayout.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import { getPath } from "@/utils/getPath";
 
@@ -12,4 +12,4 @@ export async function getStaticPaths() {
 }
 ---
 
-<PostDetails {...Astro.props} />
+<PostLayout {...Astro.props} />

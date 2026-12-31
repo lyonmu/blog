@@ -1,8 +1,6 @@
 ---
 import type { GetStaticPaths } from "astro";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import NoteRow from "@/components/blog/NoteRow.astro";
 import Pagination from "@/components/Pagination.astro";
@@ -24,8 +22,11 @@ const years = [
 ];
 ---
 
-<Layout title={`文章 | ${SITE.title}`}>
-  <Header /><Breadcrumb />
+<BaseLayout
+  title={`文章 | ${SITE.title}`}
+  footerNoMarginTop={page.lastPage > 1}
+>
+  <Breadcrumb />
   <main id="main-content" class="app-layout pb-12">
     <header class="page-intro">
       <h1>文章</h1>
@@ -67,5 +68,5 @@ const years = [
       {!page.data.length && <p>暂无文章。</p>}
       <div data-pagination-wrapper><Pagination {page} /></div>
     </div>
-  </main><Footer noMarginTop={page.lastPage > 1} />
-</Layout>
+  </main>
+</BaseLayout>

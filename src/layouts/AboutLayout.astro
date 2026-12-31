@@ -1,9 +1,7 @@
 ---
 import type { MarkdownLayoutProps } from "astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
-import Layout from "./Layout.astro";
+import BaseLayout from "./BaseLayout.astro";
 import { SITE } from "@/config";
 
 type Props = MarkdownLayoutProps<{ title: string }>;
@@ -11,8 +9,8 @@ type Props = MarkdownLayoutProps<{ title: string }>;
 const { frontmatter } = Astro.props;
 ---
 
-<Layout title={`${frontmatter.title} | ${SITE.title}`}>
-  <Header /><Breadcrumb />
+<BaseLayout title={`${frontmatter.title} | ${SITE.title}`}>
+  <Breadcrumb />
   <main id="main-content" class="app-layout pb-16">
     <header class="page-intro">
       <h1>关于我</h1>
@@ -52,8 +50,8 @@ const { frontmatter } = Astro.props;
         >。
       </p>
     </section>
-  </main><Footer />
-</Layout>
+  </main>
+</BaseLayout>
 <style>
   .about-grid :global(img) {
     max-width: 160px;

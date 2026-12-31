@@ -1,8 +1,6 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import BaseLayout from "./BaseLayout.astro";
 import Datetime from "@/components/Datetime.astro";
 import EditPost from "@/components/EditPost.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
@@ -74,8 +72,7 @@ const layoutProps = {
 };
 ---
 
-<Layout {...layoutProps}>
-  <Header />
+<BaseLayout {...layoutProps}>
   <BackButton />
   <div class="reading-progress" aria-hidden="true">
     <div data-reading-progress></div>
@@ -287,10 +284,9 @@ const layoutProps = {
     </div>
   </main>
   <BackToTopButton />
-  <Footer />
   <script src="../scripts/article.ts"></script>
   <script src="../scripts/mermaid.ts"></script>
-</Layout>
+</BaseLayout>
 
 <style>
   .reading-progress {

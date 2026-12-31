@@ -1,8 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
@@ -36,8 +34,7 @@ const yearGroups = Object.entries(
 ).sort(([a], [b]) => Number(b) - Number(a));
 ---
 
-<Layout title={`归档 | ${SITE.title}`}>
-  <Header />
+<BaseLayout title={`归档 | ${SITE.title}`}>
   <Breadcrumb />
   <main id="main-content" class="app-layout pb-12">
     <header class="page-intro">
@@ -115,8 +112,7 @@ const yearGroups = Object.entries(
       }
     </div>
   </main>
-  <Footer />
-</Layout>
+</BaseLayout>
 
 <style>
   /* ===== Timeline ===== */

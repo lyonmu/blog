@@ -1,7 +1,5 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import groupPostsByTag from "@/utils/groupPostsByTag";
 import { SITE } from "@/config";
@@ -9,8 +7,7 @@ import { SITE } from "@/config";
 const tags = groupPostsByTag(await getSortedPosts());
 ---
 
-<Layout title={`标签 | ${SITE.title}`}>
-  <Header />
+<BaseLayout title={`标签 | ${SITE.title}`}>
   <main id="main-content" class="app-layout pt-4 pb-16 sm:pt-6">
     <header class="page-intro flex items-center justify-between gap-4">
       <h1>标签</h1>
@@ -88,9 +85,9 @@ const tags = groupPostsByTag(await getSortedPosts());
         </ul>
       </div>
     </details>
-  </main><Footer />
+  </main>
   <script src="../../scripts/motion/tags.ts"></script>
-</Layout>
+</BaseLayout>
 <style>
   :global(html.tag-universe-expanded) {
     overflow: hidden;

@@ -1,7 +1,5 @@
 ---
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import NoteRow from "@/components/blog/NoteRow.astro";
 import HeroScene from "@/components/motion/HeroScene.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
@@ -12,8 +10,7 @@ const featuredPosts = posts.filter(({ data }) => data.featured);
 const recentPosts = posts.slice(0, SITE.postPerIndex);
 ---
 
-<Layout>
-  <Header />
+<BaseLayout>
   <main id="main-content" class="app-layout pb-12">
     <section class="garden-hero" aria-labelledby="hero-title">
       <h1 id="hero-title">云原生<span>知识花园</span></h1>
@@ -44,11 +41,10 @@ const recentPosts = posts.slice(0, SITE.postPerIndex);
       {!posts.length && <p>暂无文章。</p>}
     </section>
   </main>
-  <Footer />
   <script is:inline data-astro-rerun>
     sessionStorage.setItem("backUrl", "/");
   </script>
-</Layout>
+</BaseLayout>
 
 <style>
   .garden-hero {

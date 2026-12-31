@@ -4,15 +4,15 @@ import vm from "node:vm";
 import ts from "typescript";
 
 const searchScript = await readFile("src/scripts/search.ts", "utf8");
-const postDetails = await readFile("src/layouts/PostDetails.astro", "utf8");
-const layout = await readFile("src/layouts/Layout.astro", "utf8");
+const postLayout = await readFile("src/layouts/PostLayout.astro", "utf8");
+const layout = await readFile("src/layouts/BaseLayout.astro", "utf8");
 const themeScript = await readFile("src/scripts/theme.ts", "utf8");
 const mermaidScript = await readFile("src/scripts/mermaid.ts", "utf8");
 
 assert.match(layout, /<ClientRouter\s*\/>/, "Astro owns page-load ordering");
 assert.doesNotMatch(layout, /scripts\/(mermaid|motion\/index)\.ts/);
 assert.match(
-  postDetails,
+  postLayout,
   /<script src="\.\.\/scripts\/mermaid\.ts"><\/script>/,
   "only article pages should load the Mermaid bootstrap"
 );

@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This is an Astro personal blog. Route files live in `src/pages`, shared UI lives in `src/components`, layouts live in `src/layouts`, and global styling is in `src/styles`. Blog posts are Markdown or MDX files under `src/data/blog`; gallery entries use dated folders under `src/data/galleries/<date>/` with an `index.md` plus media assets. Utility functions are in `src/utils`, site-level settings are in `src/config.ts` and `src/constants.ts`, and static public assets belong in `public`.
+This is an Astro personal blog. Route files live in `src/pages`, shared UI lives in `src/components`, layouts live in `src/layouts`, and global styling is in `src/styles`. Blog posts are Markdown (`.md`) files under `src/data/blog`; gallery entries use dated folders under `src/data/galleries/<date>/` with an `index.md` plus media assets. Utility functions are in `src/utils`, site-level settings are in `src/config.ts` and `src/constants.ts`, and static public assets belong in `public`.
 
 ## Build, Test, and Development Commands
 

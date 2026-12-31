@@ -1,6 +1,5 @@
 import { defineConfig, envField, fontProviders } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
-import mdx from "@astrojs/mdx";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import {
@@ -51,9 +50,6 @@ function remarkMermaid() {
 export default defineConfig({
   site: SITE.website,
   integrations: [
-    mdx({
-      extendMarkdownConfig: true,
-    }),
     sitemap({
       filter: page => SITE.showArchives || !page.endsWith("/archives"),
     }),

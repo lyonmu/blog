@@ -1,34 +1,25 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-let cleanup = () => {};
-function initUniverse() {
-  cleanup();
-  const root = document.querySelector<HTMLElement>("[data-universe]");
-  if (!root) return;
+export function mountUniverse(
+  root: HTMLElement,
+  nodes: HTMLAnchorElement[],
+  signal: AbortSignal,
+  onError: (message: string) => void
+) {
   const host = root.querySelector<HTMLElement>("[data-canvas-host]")!;
   const labels = root.querySelector<HTMLElement>("[data-planet-labels]")!;
-  const status = root.querySelector<HTMLElement>("[data-scene-status]")!;
   const fullscreen =
     root.querySelector<HTMLButtonElement>("[data-fullscreen]")!;
   const pause = root.querySelector<HTMLButtonElement>("[data-universe-pause]")!;
   const reset = root.querySelector<HTMLButtonElement>("[data-universe-reset]")!;
-  const nodes = [
-    ...document.querySelectorAll<HTMLAnchorElement>("[data-tag-node]"),
-  ];
-  if (!nodes.length) {
-    status.textContent = "暂无标签，新的星系正在形成。";
-    return;
-  }
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch {
-    status.textContent = "当前设备无法开启 3D，请使用下方标签列表探索。";
+    onError("当前设备无法开启 3D，请使用下方标签列表探索。");
     return;
   }
-  const controller = new AbortController();
-  const { signal } = controller;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(
@@ -220,7 +211,6 @@ function initUniverse() {
   let frame = 0;
   let previous = 0;
   let expanded = false;
-  let lost = false;
   const position = new THREE.Vector3();
   const draw = () => {
     scene.updateMatrixWorld(true);
@@ -259,7 +249,7 @@ function initUniverse() {
       }
     });
     // Theme changes must repaint even while orbiting is paused.
-    if (!lost) draw();
+    if (!signal.aborted) draw();
   };
   const themeObserver = new MutationObserver(applyTheme);
   themeObserver.observe(document.documentElement, {
@@ -284,7 +274,7 @@ function initUniverse() {
   };
   const schedule = () => {
     cancelAnimationFrame(frame);
-    if (visible && !document.hidden && !lost) {
+    if (visible && !document.hidden && !signal.aborted) {
       draw();
       if (!paused && !reduced.matches) {
         previous = performance.now();
@@ -293,6 +283,7 @@ function initUniverse() {
     }
   };
   const resize = () => {
+    if (signal.aborted || !host.clientWidth) return;
     const aspect = host.clientWidth / Math.max(1, host.clientHeight);
     camera.position.multiplyScalar(
       Math.min(1, camera.aspect) / Math.min(1, aspect)
@@ -300,7 +291,7 @@ function initUniverse() {
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
     renderer.setSize(host.clientWidth, host.clientHeight);
-    if (!lost) draw();
+    draw();
   };
   const home = () => {
     const distance = Math.max(
@@ -368,7 +359,7 @@ function initUniverse() {
         try {
           await root.requestFullscreen();
         } catch {
-          setExpanded(true);
+          if (!signal.aborted) setExpanded(true);
         }
       }
     },
@@ -387,52 +378,42 @@ function initUniverse() {
   );
   renderer.domElement.addEventListener(
     "webglcontextlost",
-    event => {
-      event.preventDefault();
-      lost = true;
-      schedule();
-      labels.hidden = true;
-      status.hidden = false;
-      status.textContent = "3D 场景已暂停，请使用下方标签列表，或刷新重试。";
-      document.querySelector<HTMLDetailsElement>("[data-tag-directory]")!.open =
-        true;
-    },
+    () => onError("3D 场景已中断，请重新打开星图或使用下方标签列表。"),
     { signal }
   );
-  status.hidden = true;
   fullscreen.hidden = pause.hidden = reset.hidden = false;
-  document.querySelector<HTMLDetailsElement>("[data-tag-directory]")!.open =
-    false;
   updatePause();
-  cleanup = () => {
-    controller.abort();
-    observer.disconnect();
-    themeObserver.disconnect();
-    visibility.disconnect();
-    cancelAnimationFrame(frame);
-    controls.dispose();
-    setExpanded(false);
-    const geometries = new Set<THREE.BufferGeometry>();
-    const materials = new Set<THREE.Material>();
-    scene.traverse(object => {
-      if (
-        object instanceof THREE.Mesh ||
-        object instanceof THREE.Points ||
-        object instanceof THREE.Line
-      ) {
-        geometries.add(object.geometry);
-        const values = Array.isArray(object.material)
-          ? object.material
-          : [object.material];
-        values.forEach(material => materials.add(material));
-      }
-    });
-    geometries.forEach(geometry => geometry.dispose());
-    materials.forEach(material => material.dispose());
-    renderer.dispose();
-    renderer.domElement.remove();
-    labels.replaceChildren();
-  };
+  signal.addEventListener(
+    "abort",
+    () => {
+      observer.disconnect();
+      themeObserver.disconnect();
+      visibility.disconnect();
+      cancelAnimationFrame(frame);
+      controls.dispose();
+      setExpanded(false);
+      const geometries = new Set<THREE.BufferGeometry>();
+      const materials = new Set<THREE.Material>();
+      scene.traverse(object => {
+        if (
+          object instanceof THREE.Mesh ||
+          object instanceof THREE.Points ||
+          object instanceof THREE.Line
+        ) {
+          geometries.add(object.geometry);
+          const values = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
+          values.forEach(material => materials.add(material));
+        }
+      });
+      geometries.forEach(geometry => geometry.dispose());
+      materials.forEach(material => material.dispose());
+      renderer.dispose();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
+      renderer.domElement.remove();
+      labels.replaceChildren();
+    },
+    { once: true }
+  );
 }
-document.addEventListener("astro:page-load", initUniverse);
-document.addEventListener("astro:before-swap", () => cleanup());

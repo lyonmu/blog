@@ -12,10 +12,31 @@ const tags = groupPostsByTag(await getSortedPosts());
 <Layout title={`标签 | ${SITE.title}`}>
   <Header />
   <main id="main-content" class="app-layout pt-4 pb-16 sm:pt-6">
-    <header class="page-intro">
+    <header class="page-intro flex items-center justify-between gap-4">
       <h1>标签</h1>
+      <button
+        type="button"
+        class="rounded-full border border-accent/30 px-4 py-2 text-sm text-accent hover:bg-accent/10"
+        data-universe-toggle
+        aria-controls="tag-universe"
+        aria-expanded="false"
+        hidden>查看 3D 星图</button
+      >
     </header>
-    <section class="universe" data-universe aria-label="标签宇宙">
+    <p
+      class="py-4 text-sm text-muted-foreground"
+      data-scene-status
+      role="status"
+      hidden
+    >
+    </p>
+    <section
+      id="tag-universe"
+      class="universe"
+      data-universe
+      aria-label="标签宇宙"
+      hidden
+    >
       <div class="universe-toolbar">
         <h2>标签星图</h2>
         <button data-fullscreen aria-pressed="false" hidden
@@ -27,9 +48,6 @@ const tags = groupPostsByTag(await getSortedPosts());
         <div class="cosmos" data-cosmos>
           <div class="canvas-host" data-canvas-host aria-hidden="true"></div>
           <div class="planet-labels" data-planet-labels></div>
-          <p class="scene-status" data-scene-status role="status">
-            正在加载星图…
-          </p>
           <div class="scene-controls">
             <button data-universe-pause hidden>暂停公转</button><button
               data-universe-reset
@@ -71,6 +89,7 @@ const tags = groupPostsByTag(await getSortedPosts());
       </div>
     </details>
   </main><Footer />
+  <script src="../../scripts/motion/tags.ts"></script>
 </Layout>
 <style>
   :global(html.tag-universe-expanded) {
@@ -192,14 +211,6 @@ const tags = groupPostsByTag(await getSortedPosts());
     display: flex;
     gap: 0.5rem;
   }
-  .scene-status {
-    position: absolute;
-    top: 40%;
-    width: 100%;
-    text-align: center;
-    color: var(--universe-muted);
-    font-size: 0.85rem;
-  }
   .universe-info {
     padding: 1.5rem;
     align-self: center;
@@ -225,8 +236,7 @@ const tags = groupPostsByTag(await getSortedPosts());
     font-size: 0.85rem;
   }
   .tag-directory {
-    margin-top: 1.5rem;
-    padding: 1rem 0;
+    padding: 1.5rem 0;
   }
   .tag-directory summary {
     cursor: pointer;
@@ -247,10 +257,10 @@ const tags = groupPostsByTag(await getSortedPosts());
     display: flex;
     gap: 0.5rem;
     align-items: center;
-    padding: 0.6rem 0.75rem;
+    padding: 0.75rem;
     border: 1px solid var(--border);
     border-radius: 0.6rem;
-    font-size: 0.75rem;
+    font-size: 0.85rem;
   }
   .tag-matrix a:hover {
     background: var(--glow);
@@ -260,6 +270,8 @@ const tags = groupPostsByTag(await getSortedPosts());
     color: var(--muted-foreground);
   }
   .tag-dot {
+    opacity: 0.65;
+    flex-shrink: 0;
     width: 5px;
     height: 5px;
     border-radius: 50%;
@@ -304,5 +316,3 @@ const tags = groupPostsByTag(await getSortedPosts());
     }
   }
 </style>
-<script src="../../scripts/motion/tags.ts"></script>
-<script src="../../scripts/motion/tagUniverse.ts"></script>

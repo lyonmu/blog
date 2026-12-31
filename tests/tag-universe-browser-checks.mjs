@@ -11,10 +11,30 @@ try {
   });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  const toggle = page.locator("[data-universe-toggle]");
+  const canvasHost = page.locator("[data-canvas-host] canvas");
+  async function openUniverse() {
+    await toggle.waitFor();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    assert.equal(await canvasHost.count(), 0);
+    assert.ok((await page.locator("[data-tag-node]:visible").count()) > 0);
+    await toggle.click();
+    await page.waitForSelector("[data-planet-labels] a");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  }
+  const requests = [];
+  page.on("request", request => {
+    if (/tagUniverse|three\.module|OrbitControls/.test(request.url()))
+      requests.push(request.url());
+  });
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
+    requests.length = 0;
     await page.goto(`${url}/tags/`);
-    await page.waitForSelector("[data-planet-labels] a");
+    await toggle.waitFor();
+    assert.deepEqual(requests, [], "no 3D module download before user action");
+    await openUniverse();
+    if (width === 375) assert.ok(requests.length > 0);
     assert.equal(
       await page.locator("[data-planet-labels] a").count(),
       await page.locator("[data-tag-node]").count()
@@ -63,7 +83,7 @@ try {
     "开始公转"
   );
   await page.reload();
-  await page.waitForSelector("[data-planet-labels] a");
+  await openUniverse();
   assert.equal(
     await page
       .locator("[data-universe]")
@@ -137,8 +157,11 @@ try {
   const href = await first.getAttribute("href");
   await first.press("Enter");
   await page.waitForURL(href);
+  await page.waitForFunction(
+    () => !document.documentElement.hasAttribute("data-astro-transition")
+  );
   await page.goBack();
-  await page.waitForSelector("[data-planet-labels] a");
+  await openUniverse();
   assert.equal(await page.locator("[data-canvas-host] canvas").count(), 1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForFunction(
@@ -153,12 +176,18 @@ try {
     await page.locator("[data-planet-labels] a").first().getAttribute("style"),
     still
   );
+  await toggle.click();
+  assert.equal(await canvasHost.count(), 0);
+  assert.equal(await page.locator("[data-planet-labels] a").count(), 0);
+  await openUniverse();
+  assert.equal(await canvasHost.count(), 1);
   assert.deepEqual(errors, []);
   const fallback = await browser.newPage();
   await fallback.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await fallback.goto(`${url}/tags/`);
+  await fallback.locator("[data-universe-toggle]").click();
   await fallback.waitForFunction(() =>
     document
       .querySelector("[data-scene-status]")
@@ -169,6 +198,40 @@ try {
     ""
   );
   assert.ok((await fallback.locator("[data-tag-node]:visible").count()) > 0);
+  assert.equal(await fallback.locator("[data-universe]").isVisible(), false);
+
+  // Cancelling while the dynamic import is in flight must not mount a scene.
+  const delayed = await browser.newPage();
+  const loading = delayed.waitForEvent("request", request =>
+    request.url().includes("/tagUniverse.")
+  );
+  let release;
+  const gate = new Promise(resolve => {
+    release = resolve;
+  });
+  await delayed.route("**/tagUniverse.*.js", async route => {
+    await gate;
+    await route.continue();
+  });
+  await delayed.goto(`${url}/tags/`);
+  const delayedToggle = delayed.locator("[data-universe-toggle]");
+  await delayedToggle.click();
+  await loading;
+  await delayedToggle.click();
+  release();
+  await delayed.waitForLoadState("networkidle");
+  assert.equal(await delayed.locator("canvas").count(), 0);
+  await delayedToggle.click();
+  await delayed.waitForSelector("[data-canvas-host] canvas");
+  assert.equal(await delayed.locator("canvas").count(), 1);
+
+  const staticPage = await browser.newPage({ javaScriptEnabled: false });
+  await staticPage.goto(`${url}/tags/`);
+  assert.ok((await staticPage.locator("[data-tag-node]:visible").count()) > 0);
+  assert.equal(
+    await staticPage.locator("[data-universe-toggle]").isVisible(),
+    false
+  );
 } finally {
   await browser.close();
 }

@@ -6,8 +6,7 @@ import ts from "typescript";
 const source = await readFile("src/scripts/motion/tags.ts", "utf8");
 const events = new Map();
 const animations = [];
-const origins = [];
-const observers = [];
+const observer = {};
 const reduced = {
   matches: false,
   addEventListener(_event, callback) {
@@ -16,19 +15,43 @@ const reduced = {
 };
 const nodes = Array.from({ length: 7 }, (_, index) => ({
   dataset: { name: `tag-${index}`, count: String(index + 1) },
-  querySelector: () => ({}),
+  querySelector: () => ({
+    animate(keyframes, { delay }) {
+      const animation = {
+        keyframes,
+        delay,
+        playState: "running",
+        cancel() {
+          this.playState = "idle";
+        },
+        pause() {
+          this.playState = "paused";
+        },
+        play() {
+          this.playState = "running";
+        },
+      };
+      animations.push(animation);
+      return animation;
+    },
+  }),
   addEventListener(event, callback) {
     this[event] = callback;
   },
 }));
 const name = {};
 const count = {};
-const replay = {
-  addEventListener(_event, callback) {
-    this.click = callback;
-  },
-};
 const field = { querySelectorAll: () => nodes, querySelector: () => ({}) };
+const document = {
+  hidden: false,
+  querySelector: selector =>
+    ({
+      "[data-tag-field]": field,
+      "[data-tag-name]": name,
+      "[data-tag-count]": count,
+    })[selector],
+  addEventListener: (event, callback) => events.set(event, callback),
+};
 vm.runInNewContext(
   ts.transpileModule(source, {
     compilerOptions: {
@@ -39,72 +62,46 @@ vm.runInNewContext(
   {
     exports: {},
     AbortController,
-    require: () => ({
-      stagger(_delay, options) {
-        origins.push(options);
-        return 0;
-      },
-      animate() {
-        const animation = {
-          revert() {
-            this.reverted = true;
-          },
-          pause() {},
-          resume() {},
-        };
-        animations.push(animation);
-        return animation;
-      },
-    }),
+    document,
     getComputedStyle: () => ({ gridTemplateColumns: "50px 50px 50px 50px" }),
     matchMedia: () => reduced,
     IntersectionObserver: class {
       constructor(callback) {
-        this.callback = callback;
-        observers.push(this);
+        observer.callback = callback;
       }
       observe() {}
       disconnect() {
-        this.disconnected = true;
+        observer.disconnected = true;
       }
-    },
-    document: {
-      hidden: false,
-      querySelector: selector =>
-        ({
-          "[data-tag-field]": field,
-          "[data-tag-name]": name,
-          "[data-tag-count]": count,
-          "[data-tag-wave]": replay,
-        })[selector],
-      addEventListener: (event, callback) => events.set(event, callback),
     },
   }
 );
 events.get("astro:page-load")();
-const observer = observers[0];
 observer.callback([{ isIntersecting: true }]);
-assert.equal(origins[0].from, "center");
-assert.equal(origins[0].grid.join(","), "4,2");
+assert.equal(animations.length, nodes.length);
+assert.ok(animations[1].delay < animations[0].delay);
+assert.equal(animations[1].delay, animations[2].delay);
 nodes[2].focus();
 assert.equal(name.textContent, "tag-2");
 assert.equal(count.textContent, "3 篇文章");
-assert.equal(origins[1].from, 2);
-assert.equal(animations[0].reverted, true);
+assert.equal(animations[0].playState, "idle");
+assert.equal(animations[9].delay, 0);
+assert.equal(animations[9].keyframes[1].transform, "scale(1.65)");
+document.hidden = true;
+events.get("visibilitychange")();
+assert.equal(animations[9].playState, "paused");
+document.hidden = false;
+events.get("visibilitychange")();
+assert.equal(animations[9].playState, "running");
 reduced.matches = true;
 reduced.change();
-assert.equal(replay.hidden, true);
+assert.equal(animations[9].playState, "idle");
 nodes[3].focus();
-assert.equal(
-  animations.length,
-  2,
-  "reduced motion must suppress new animations"
-);
-assert.equal(
-  name.textContent,
-  "tag-3",
-  "labels must still update with reduced motion"
-);
+assert.equal(animations.length, 2 * nodes.length);
+assert.equal(name.textContent, "tag-3");
+reduced.matches = false;
+reduced.change();
+assert.equal(animations.at(-1).playState, "running");
 events.get("astro:before-swap")();
 assert.equal(observer.disconnected, true);
-assert.equal(animations[1].reverted, true);
+assert.equal(animations.at(-1).playState, "idle");

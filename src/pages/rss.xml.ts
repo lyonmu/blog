@@ -1,6 +1,5 @@
 import rss from "@astrojs/rss";
-import { getPath } from "@/utils/getPath";
-import getSortedPosts from "@/utils/getSortedPosts";
+import { getPath, getSortedPosts } from "@/utils/posts";
 import { SITE } from "@/config";
 
 export async function GET() {

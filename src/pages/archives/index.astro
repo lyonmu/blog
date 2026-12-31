@@ -1,20 +1,16 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Breadcrumb from "@/components/common/Breadcrumb.astro";
-import { getPath } from "@/utils/getPath";
+import { getPath, getPostArchive } from "@/utils/posts";
 import { slugifyStr } from "@/utils/slugify";
-import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
-import postFilter from "@/utils/postFilter";
 import { SITE } from "@/config";
 
 if (!SITE.showArchives) {
   return Astro.redirect("/404");
 }
 
-const posts = await getCollection("blog", postFilter);
-
-const months = [
+const archive = await getPostArchive();
+const monthNames = [
   "一月",
   "二月",
   "三月",
@@ -28,10 +24,6 @@ const months = [
   "十一月",
   "十二月",
 ];
-
-const yearGroups = Object.entries(
-  getPostsByGroupCondition(posts, post => post.data.pubDatetime.getFullYear())
-).sort(([a], [b]) => Number(b) - Number(a));
 ---
 
 <BaseLayout title={`归档 | ${SITE.title}`}>
@@ -44,71 +36,56 @@ const yearGroups = Object.entries(
     <!-- Timeline -->
     <div class="timeline">
       {
-        yearGroups.map(([year, yearPosts]) => {
-          const monthGroups = Object.entries(
-            getPostsByGroupCondition(
-              yearPosts,
-              post => post.data.pubDatetime.getMonth() + 1
-            )
-          ).sort(([a], [b]) => Number(b) - Number(a));
-
-          return (
-            <div class="year-section">
-              {/* Year marker */}
-              <div class="year-marker">
-                <span class="year-label">{year}</span>
-                <span class="year-count">{yearPosts.length}</span>
-              </div>
-
-              {monthGroups.map(([month, monthPosts]) => (
-                <div class="month-section">
-                  <div class="month-header">
-                    <span class="month-name">{months[Number(month) - 1]}</span>
-                    <span class="month-count">{monthPosts.length}</span>
-                    <div class="month-line" />
-                  </div>
-
-                  <div class="posts-list">
-                    {monthPosts
-                      .sort(
-                        (a, b) =>
-                          new Date(b.data.pubDatetime).getTime() -
-                          new Date(a.data.pubDatetime).getTime()
-                      )
-                      .map(post => {
-                        const day = new Date(post.data.pubDatetime).getDate();
-                        return (
-                          <a
-                            href={getPath(post.id, post.filePath)}
-                            class="post-card group"
-                          >
-                            <div class="post-dot" />
-                            <div class="post-inner">
-                              <div class="post-day">
-                                {String(day).padStart(2, "0")}
-                              </div>
-                              <div class="post-info">
-                                <span
-                                  class="post-title"
-                                  style={{
-                                    viewTransitionName: slugifyStr(
-                                      post.data.title.replaceAll(".", "-")
-                                    ),
-                                  }}
-                                >
-                                  {post.data.title}
-                                </span>
-                              </div>
-                            </div>
-                          </a>
-                        );
-                      })}
-                  </div>
-                </div>
-              ))}
+        archive.map(({ year, count, months }) => (
+          <div class="year-section">
+            {/* Year marker */}
+            <div class="year-marker">
+              <span class="year-label">{year}</span>
+              <span class="year-count">{count}</span>
             </div>
-          );
-        })
+
+            {months.map(([month, monthPosts]) => (
+              <div class="month-section">
+                <div class="month-header">
+                  <span class="month-name">{monthNames[month]}</span>
+                  <span class="month-count">{monthPosts.length}</span>
+                  <div class="month-line" />
+                </div>
+
+                <div class="posts-list">
+                  {monthPosts.map(post => {
+                    const day = post.data.pubDatetime.getDate();
+                    return (
+                      <a
+                        href={getPath(post.id, post.filePath)}
+                        class="post-card group"
+                      >
+                        <div class="post-dot" />
+                        <div class="post-inner">
+                          <div class="post-day">
+                            {String(day).padStart(2, "0")}
+                          </div>
+                          <div class="post-info">
+                            <span
+                              class="post-title"
+                              style={{
+                                viewTransitionName: slugifyStr(
+                                  post.data.title.replaceAll(".", "-")
+                                ),
+                              }}
+                            >
+                              {post.data.title}
+                            </span>
+                          </div>
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))
       }
     </div>
   </main>

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import getSortedPosts from "@/utils/getSortedPosts";
-import groupPostsByTag from "@/utils/groupPostsByTag";
+import { getSortedPosts } from "@/utils/posts";
+import { groupPostsByTag } from "@/utils/tags";
 import { SITE } from "@/config";
 
 const tags = groupPostsByTag(await getSortedPosts());

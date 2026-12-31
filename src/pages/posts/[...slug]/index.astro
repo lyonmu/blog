@@ -1,7 +1,6 @@
 ---
 import PostLayout from "@/layouts/PostLayout.astro";
-import getSortedPosts from "@/utils/getSortedPosts";
-import { getPath } from "@/utils/getPath";
+import { getPath, getSortedPosts } from "@/utils/posts";
 
 export async function getStaticPaths() {
   const posts = await getSortedPosts();

@@ -8,7 +8,7 @@ type TagGroup = {
 };
 
 // Keep the input order within each tag and count each post only once per slug.
-export default function groupPostsByTag(posts: CollectionEntry<"blog">[]) {
+export function groupPostsByTag(posts: CollectionEntry<"blog">[]) {
   const groups = new Map<string, TagGroup>();
   for (const post of posts) {
     const seen = new Set<string>();

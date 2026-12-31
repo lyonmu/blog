@@ -2,7 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import PostRow from "@/components/blog/PostRow.astro";
 import HeroScene from "@/components/HeroScene.astro";
-import getSortedPosts from "@/utils/getSortedPosts";
+import { getSortedPosts } from "@/utils/posts";
 import { SITE } from "@/config";
 
 const posts = await getSortedPosts();

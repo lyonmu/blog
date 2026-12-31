@@ -39,16 +39,25 @@ function initMermaid() {
         /* Keep the source readable if the optional renderer cannot load. */
       });
   };
-  const observer = new MutationObserver(render);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
+  const theme = new MutationObserver(render);
+  const visibility = new IntersectionObserver(
+    entries => {
+      if (!active || !entries.some(entry => entry.isIntersecting)) return;
+      visibility.disconnect();
+      theme.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+      render();
+    },
+    { rootMargin: "600px 0px" }
+  );
+  for (const diagram of diagrams) visibility.observe(diagram);
   cleanup = () => {
     active = false;
-    observer.disconnect();
+    visibility.disconnect();
+    theme.disconnect();
   };
-  render();
 }
 document.addEventListener("astro:page-load", initMermaid);
 document.addEventListener("astro:before-swap", () => cleanup());

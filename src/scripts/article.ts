@@ -15,19 +15,35 @@ function initArticle() {
   const progress = document.querySelector<HTMLElement>(
     "[data-reading-progress]"
   );
+  const backToTop = document.getElementById("btt-btn-container");
+  const indicator = document.getElementById("progress-indicator");
+  backToTop
+    ?.querySelector("button")
+    ?.addEventListener("click", () => window.scrollTo({ top: 0 }), { signal });
+  let activeHeading: string | undefined;
   const update = () => {
     frame = 0;
+    const root = document.documentElement;
+    const pageProgress =
+      root.scrollTop / Math.max(1, root.scrollHeight - root.clientHeight);
     const rect = article.getBoundingClientRect();
     const value = Math.max(
       0,
       Math.min(1, -rect.top / Math.max(1, rect.height - innerHeight))
     );
-    if (progress) progress.style.transform = `scaleX(${value})`;
     let current = headings[0]?.id;
     for (const heading of headings) {
       if (heading.getBoundingClientRect().top > 150) break;
       current = heading.id;
     }
+    if (progress) progress.style.transform = `scaleX(${value})`;
+    backToTop?.toggleAttribute("inert", pageProgress <= 0.2);
+    if (indicator) {
+      const percent = Math.floor(pageProgress * 100);
+      indicator.style.backgroundImage = `conic-gradient(var(--accent) ${percent}%, transparent ${percent}%)`;
+    }
+    if (current === activeHeading) return;
+    activeHeading = current;
     for (const link of links) {
       if (decodeURIComponent(link.hash.slice(1)) === current)
         link.setAttribute("aria-current", "location");

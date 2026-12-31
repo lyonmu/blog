@@ -16,15 +16,11 @@ const mermaidScript = await readFile("src/scripts/mermaid.ts", "utf8");
 const searchScript = searchPage.match(/<script>([\s\S]*?)<\/script>/)?.[1];
 assert.ok(searchScript, "search must use an Astro-processed script");
 assert.match(layout, /<ClientRouter\s*\/>/, "Astro owns page-load ordering");
+assert.doesNotMatch(layout, /scripts\/(mermaid|motion\/index)\.ts/);
 assert.match(
-  layout,
-  /<script src="\.\.\/scripts\/mermaid\.ts"><\/script>/,
-  "the shared layout must load Mermaid on every route"
-);
-assert.doesNotMatch(
   postDetails,
-  /import\(["']mermaid["']\)|renderMermaid|initMermaid/,
-  "post details must not register a second Mermaid renderer"
+  /<script src="\.\.\/scripts\/mermaid\.ts"><\/script>/,
+  "only article pages should load the Mermaid bootstrap"
 );
 assert.match(layout, /const initialColorScheme = "light"/);
 assert.match(themeScript, /const initialColorScheme = "light"/);
@@ -182,12 +178,25 @@ function mermaidHarness() {
     },
   };
   const observers = [];
+  const visibility = [];
   const themes = [];
   let runs = 0;
   let diagrams = [diagram];
   const root = { dataset: { theme: "light" } };
   const app = execute(mermaidScript, {
     document: { documentElement: root, querySelectorAll: () => diagrams },
+    IntersectionObserver: class {
+      constructor(callback) {
+        this.callback = callback;
+        visibility.push(this);
+      }
+      observe(target) {
+        assert.equal(target, diagram);
+      }
+      disconnect() {
+        this.disconnected = true;
+      }
+    },
     MutationObserver: class {
       constructor(callback) {
         this.callback = callback;
@@ -234,6 +243,9 @@ function mermaidHarness() {
     ...app,
     diagram,
     observers,
+    visibility,
+    intersect: (isIntersecting = true) =>
+      visibility.at(-1).callback([{ isIntersecting }]),
     themes,
     root,
     get runs() {
@@ -248,7 +260,16 @@ function mermaidHarness() {
 {
   const app = mermaidHarness();
   await app.emit("astro:page-load");
+  app.intersect(false);
   await app.flush();
+  assert.equal(
+    app.themes.length,
+    0,
+    "offscreen diagrams must not load Mermaid"
+  );
+  app.intersect();
+  await app.flush();
+  assert.equal(app.visibility[0].disconnected, true);
   assert.equal(app.runs, 1);
   assert.equal(app.diagram.dataset.mermaidSource, "graph TD; A-->B");
   app.root.dataset.theme = "dark";
@@ -258,6 +279,7 @@ function mermaidHarness() {
   await app.emit("astro:before-swap");
   assert.equal(app.observers[0].disconnected, true);
   await app.emit("astro:page-load");
+  app.intersect();
   await app.flush();
   assert.equal(
     app.runs,
@@ -272,9 +294,18 @@ function mermaidHarness() {
 }
 {
   const app = mermaidHarness();
-  const pending = app.emit("astro:page-load");
+  await app.emit("astro:page-load");
   await app.emit("astro:before-swap");
-  await pending;
+  assert.equal(app.visibility[0].disconnected, true);
+  app.intersect();
+  await app.flush();
+  assert.equal(app.runs, 0, "stale intersections must not start rendering");
+}
+{
+  const app = mermaidHarness();
+  await app.emit("astro:page-load");
+  app.intersect();
+  await app.emit("astro:before-swap");
   await app.flush();
   assert.equal(
     app.runs,

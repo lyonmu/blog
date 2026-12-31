@@ -14,9 +14,9 @@ const recentPosts = posts.slice(0, SITE.postPerIndex);
 
 <Layout>
   <Header />
-  <main id="main-content" data-layout="index" class="app-layout pb-12">
+  <main id="main-content" class="app-layout pb-12">
     <section class="garden-hero" aria-labelledby="hero-title">
-      <h1 id="hero-title" data-hero>云原生<span>知识花园</span></h1>
+      <h1 id="hero-title">云原生<span>知识花园</span></h1>
       <HeroScene />
     </section>
     {
@@ -45,6 +45,9 @@ const recentPosts = posts.slice(0, SITE.postPerIndex);
     </section>
   </main>
   <Footer />
+  <script is:inline data-astro-rerun>
+    sessionStorage.setItem("backUrl", "/");
+  </script>
 </Layout>
 
 <style>
@@ -64,6 +67,17 @@ const recentPosts = posts.slice(0, SITE.postPerIndex);
   h1 span {
     display: block;
     color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 {
+      animation: hero-entrance 550ms ease-out;
+    }
+  }
+  @keyframes hero-entrance {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
   }
   .home-section {
     border-top: 1px solid var(--border);
